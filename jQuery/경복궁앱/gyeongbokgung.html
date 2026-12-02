@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>경복궁 문화유산 탐방 앱</title>
+
+  <!-- jQuery Mobile 1.4.5 + jQuery 1.11.1 -->
+  <link rel="stylesheet" href="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.css">
+  <script src="https://code.jquery.com/jquery-1.11.1.min.js"></script>
+  <script src="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.js"></script>
+
+  <style>
+    /* ---------- 공통 ---------- */
+    .ui-page, .ui-mobile .ui-page { background: #f5f4ef; }
+    .ui-page * { font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+    .ui-content { padding: 12px 11px 24px; }
+
+    /* 헤더 · 푸터 */
+    .app-header.ui-header {
+      background: #173d3a; border: 0; color: #fff; text-shadow: none;
+    }
+    .app-header .ui-title {
+      font-size: 20px; font-weight: 800; margin: 0 15%; padding: 18px 0;
+      letter-spacing: -0.5px;
+    }
+    .app-header .ui-btn {
+      background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.25);
+      color: #fff; text-shadow: none; margin-top: 8px;
+    }
+    .app-footer.ui-footer {
+      background: #e4e8df; border: 0; text-shadow: none; margin-top: 30px;
+    }
+    .app-footer .ui-title {
+      font-size: 12px; font-weight: 700; color: #3c4a43; margin: 0 4%; padding: 18px 0;
+    }
+
+    /* 홈 히어로 */
+    .hero {
+      position: relative; border-radius: 14px; overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    }
+    .hero img { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; }
+    .hero-text {
+      position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 14px 12px;
+      background: linear-gradient(to top, rgba(10,30,28,.75), rgba(10,30,28,0));
+      color: #fff; text-shadow: none;
+    }
+    .hero-text h1 { margin: 0 0 4px; font-size: 18px; font-weight: 800; letter-spacing: -0.5px; }
+    .hero-text p { margin: 0; font-size: 12px; opacity: .92; }
+
+    .guide { color: #6b706c; font-size: 13px; line-height: 1.75; margin: 20px 0 14px; }
+
+    /* 리스트뷰 메뉴 */
+    .menu.ui-listview { margin: 0 0 14px; }
+    .menu.ui-listview > li > a.ui-btn {
+      background: #fff; border-color: #d9ddd6; padding: 14px 40px 14px 16px; text-shadow: none;
+    }
+    .menu.ui-listview > li h2 { font-size: 16px; font-weight: 800; color: #173d3a; margin: 0; }
+    .menu.ui-listview > li p { font-size: 12px; color: #7b807c; margin: 6px 0 0; }
+    .menu.ui-listview.ui-listview-inset { border-radius: 8px; }
+
+    /* 단계 카드 */
+    .step-card {
+      background: #fff; border: 1px solid #dde1da; border-radius: 8px; padding: 16px;
+    }
+    .badge {
+      display: inline-block; background: #dcebe2; color: #1f4b3f; font-size: 12px;
+      font-weight: 800; padding: 3px 9px; border-radius: 10px;
+    }
+    .step-card p { color: #6b706c; font-size: 13px; margin: 18px 0 6px; }
+
+    /* 소개 화면 */
+    .intro-lead { color: #4f5652; font-size: 14px; line-height: 1.75; margin: 6px 4px 16px; }
+    .intro-lead strong { color: #173d3a; }
+    .ui-collapsible-set .ui-collapsible-heading .ui-btn {
+      background: #fff; color: #173d3a; font-weight: 800; text-shadow: none;
+      border-color: #d9ddd6; padding-top: 15px; padding-bottom: 15px;
+    }
+    .ui-collapsible-set .ui-collapsible-heading-collapsed .ui-btn { background: #fff; }
+    .ui-collapsible-set .ui-collapsible:not(.ui-collapsible-collapsed) .ui-collapsible-heading .ui-btn {
+      background: #173d3a; color: #fff; border-color: #173d3a;
+    }
+    .ui-collapsible-content {
+      background: #fbfbf8; color: #3f4541; font-size: 14px; line-height: 1.75;
+      text-shadow: none; border-color: #d9ddd6;
+    }
+    .ui-collapsible-content h3 { font-size: 14px; color: #173d3a; margin: 14px 0 4px; }
+    .ui-collapsible-content h3:first-child { margin-top: 4px; }
+    .ui-collapsible-content p { margin: 0 0 8px; }
+    .ui-collapsible-content ul { margin: 4px 0 8px; padding-left: 20px; }
+    .ui-collapsible-content li { margin-bottom: 4px; }
+    .timeline dt { font-weight: 800; color: #8c3a2b; margin-top: 8px; }
+    .timeline dd { margin: 2px 0 0 0; }
+
+    /* ---------- 2단계 : 영상 · 음악 ---------- */
+    .media-title { text-align: center; color: #1f5a4c; font-size: 24px; font-weight: 800; margin: 6px 0 14px; }
+    .media-sub {
+      background: #e3eee8; border-left: 4px solid #2a7a66; color: #1f4b3f;
+      font-size: 16px; font-weight: 800; padding: 11px 14px; margin: 0 0 14px;
+    }
+    .media-note { color: #6b706c; font-size: 12px; line-height: 1.7; margin: 10px 0 14px; }
+    audio { display: block; width: 100%; margin: 0 0 12px; }
+    .art { border-radius: 10px; overflow: hidden; }
+    .art img { display: block; width: 100%; height: auto; }
+
+    .video-box { position: relative; padding-top: 56.25%; background: #000; border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
+    .video-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .local-video { display: block; width: 100%; border-radius: 8px; background: #000; margin-bottom: 8px; }
+    .label { font-size: 13px; font-weight: 800; color: #173d3a; margin: 14px 0 6px; }
+
+    .nav-btns.ui-grid-a .ui-btn {
+      background: #26705f; border-color: #26705f; color: #fff; text-shadow: none;
+      font-size: 16px; font-weight: 800; border-radius: 6px; margin: 0 4px; padding: 12px 0;
+    }
+    .nav-btns .ui-block-a .ui-btn { margin-left: 0; }
+    .nav-btns .ui-block-b .ui-btn { margin-right: 0; }
+
+    /* 다이얼로그(영상) 내부 */
+    .ui-dialog-contain { max-width: 560px; }
+    .ui-dialog-contain > .ui-header { background: #173d3a; color: #fff; text-shadow: none; border: 0; }
+    .ui-dialog-contain > .ui-content { background: #f5f4ef; }
+
+    /* ---------- 3단계 : 사진 갤러리 ---------- */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));   /* 2열 반응형 */
+      gap: 10px;
+    }
+    @media (min-width: 720px) { .gallery-grid { gap: 16px; } }
+
+    .gallery-item.ui-link, .gallery-item {
+      display: block; background: #fff; border: 1px solid #dde1da; border-radius: 8px;
+      overflow: hidden; text-decoration: none; color: #173d3a; font-weight: 400;
+      transition: box-shadow .25s ease, transform .25s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .gallery-thumb { display: block; overflow: hidden; aspect-ratio: 4 / 3; background: #e4e8df; }
+    .gallery-thumb img {
+      display: block; width: 100%; height: 100%;
+      object-fit: cover;                                   /* 비율 유지하며 칸 채우기 */
+      transition: transform .4s ease, filter .4s ease;
+    }
+    .gallery-caption {
+      display: block; padding: 9px 10px 10px; font-size: 12px; font-weight: 800; color: #173d3a;
+    }
+    /* hover · 키보드 포커스 효과 */
+    .gallery-item:hover, .gallery-item:focus-visible {
+      transform: translateY(-2px); box-shadow: 0 6px 16px rgba(23,61,58,.18);
+      outline: none;
+    }
+    .gallery-item:hover .gallery-thumb img,
+    .gallery-item:focus-visible .gallery-thumb img { transform: scale(1.07); filter: brightness(1.05); }
+    .gallery-item:focus-visible { box-shadow: 0 0 0 3px #2a7a66; }
+
+    /* 팝업 */
+    .photo-popup.ui-popup { background: #fff; border: 0; padding: 0; max-width: 94vw; }
+    .photo-popup img {
+      display: block; max-width: 92vw; max-height: calc(100vh - 110px);
+      width: auto; height: auto; object-fit: contain; background: #10201e;
+    }
+    .photo-popup .popup-name {
+      margin: 0; padding: 12px 16px; text-align: center; color: #173d3a;
+      font-size: 18px; font-weight: 800; text-shadow: none;
+    }
+    .photo-popup .ui-btn-right { top: 8px; right: 8px; background: rgba(23,61,58,.85); border-color: transparent; }
+  </style>
+</head>
+<body>
+
+<!-- ================= 페이지 1 : 홈 ================= -->
+<div data-role="page" id="home">
+  <div data-role="header" class="app-header">
+    <h1>경복궁 문화유산 탐방 앱</h1>
+  </div>
+
+  <div role="main" class="ui-content">
+    <!-- 히어로 : 갤러리와 같은 assets 일러스트 사용 -->
+    <div class="hero">
+      <img src="assets/scene-01.jpg" alt="광화문 전경을 표현한 예시 이미지">
+      <div class="hero-text">
+        <h1>서울의 궁궐, 모바일로 탐방하기</h1>
+        <p>이미지·영상·오디오를 다루는 jQuery Mobile 실습</p>
+      </div>
+    </div>
+
+    <p class="guide">목록에서 탐방할 콘텐츠를 선택하세요. 모든 시각 자료는 교육용으로 제작된 예시 이미지입니다.</p>
+
+    <!-- 메뉴 : 1단계에서는 '궁궐 소개'만 제공 (영상·음악·갤러리는 다음 단계) -->
+    <ul data-role="listview" data-inset="true" class="menu">
+      <li>
+        <a href="#intro" data-transition="slide">
+          <h2>궁궐 소개</h2>
+          <p>역사 · 건축물 · 관람 예절</p>
+        </a>
+      </li>
+      <li>
+        <!-- 영상은 다이얼로그로 열기 -->
+        <a href="#movie" data-rel="dialog" data-transition="slide">
+          <h2>경복궁 영상</h2>
+          <p>유튜브 영상 · 로컬 MP4</p>
+        </a>
+      </li>
+      <li>
+        <a href="#music1" data-transition="slide">
+          <h2>궁궐 테마 음악</h2>
+          <p>MP3 연주곡 2곡 · 이전/다음 이동</p>
+        </a>
+      </li>
+      <li>
+        <a href="#gallery" data-transition="slide">
+          <h2>사진 갤러리</h2>
+          <p>전각 이미지 12장 · 확대 팝업</p>
+        </a>
+      </li>
+    </ul>
+
+    <div class="step-card">
+      <span class="badge">STEP 01</span>
+      <p>홈 화면 · 궁궐 설명 · 접이식 정보를 직접 구현합니다.</p>
+    </div>
+    <div class="step-card" style="margin-top:12px">
+      <span class="badge">STEP 02</span>
+      <p>영상 다이얼로그 · 음악 페이지 · 페이지 전환 시 미디어 일시정지를 구현합니다.</p>
+    </div>
+    <div class="step-card" style="margin-top:12px">
+      <span class="badge">STEP 03</span>
+      <p>12장 이미지 갤러리 · 이벤트 위임 · 확대 팝업을 구현합니다.</p>
+    </div>
+  </div>
+
+  <div data-role="footer" class="app-footer">
+    <h4>경복궁 문화유산 탐방 · jQuery Mobile 3단계 실습</h4>
+  </div>
+</div>
+
+<!-- ================= 페이지 2 : 궁궐 소개 ================= -->
+<div data-role="page" id="intro">
+  <div data-role="header" class="app-header">
+    <a href="#home" data-rel="back" data-transition="slide" data-direction="reverse"
+       class="ui-btn ui-btn-left ui-corner-all ui-icon-carat-l ui-btn-icon-left">홈</a>
+    <h1>궁궐 소개</h1>
+  </div>
+
+  <div role="main" class="ui-content">
+    <p class="intro-lead">
+      <strong>경복궁(景福宮)</strong>은 조선 왕조가 한양에 도읍을 정하며 가장 먼저 세운 법궁(정궁)입니다.
+      아래 항목을 눌러 자세한 내용을 펼쳐 보세요.
+    </p>
+
+    <div data-role="collapsible-set" data-inset="true"
+         data-collapsed-icon="carat-d" data-expanded-icon="carat-u">
+
+      <!-- 역사 -->
+      <div data-role="collapsible" data-collapsed="false">
+        <h3>역사</h3>
+        <p>'경복'은 《시경》의 구절에서 따온 이름으로, '큰 복을 누리라'는 뜻을 담고 있습니다.</p>
+        <dl class="timeline">
+          <dt>1395년 (태조 4년)</dt>
+          <dd>조선의 첫 궁궐로 창건되었습니다.</dd>
+          <dt>1592년 (선조 25년)</dt>
+          <dd>임진왜란 때 불에 타 오랫동안 폐허로 남았습니다.</dd>
+          <dt>1867년 (고종 4년)</dt>
+          <dd>흥선대원군의 주도로 대규모로 중건되었습니다.</dd>
+          <dt>일제강점기</dt>
+          <dd>많은 전각이 헐리고 조선총독부 청사가 궁 안에 들어섰습니다.</dd>
+          <dt>1990년대 이후</dt>
+          <dd>총독부 청사 철거와 함께 복원 사업이 이어지고 있습니다.</dd>
+        </dl>
+      </div>
+
+      <!-- 건축물 -->
+      <div data-role="collapsible">
+        <h3>건축물</h3>
+        <h3>광화문</h3>
+        <p>경복궁의 정문입니다. 세 개의 홍예문 중 가운데 문은 임금이 드나들던 길이었습니다.</p>
+        <h3>근정전</h3>
+        <p>즉위식과 조회 같은 국가 의식을 치르던 정전으로, 국보로 지정되어 있습니다. 앞마당에는 품계석이 늘어서 있습니다.</p>
+        <h3>사정전 · 강녕전 · 교태전</h3>
+        <p>사정전은 임금이 정사를 보던 편전, 강녕전은 임금의 침전, 교태전은 왕비의 침전입니다.</p>
+        <h3>경회루</h3>
+        <p>연못 위에 세운 2층 누각으로, 외국 사신 접대와 연회에 쓰였으며 국보로 지정되어 있습니다.</p>
+        <h3>향원정</h3>
+        <p>궁궐 북쪽 연못 가운데 섬에 세운 육각형 정자로, 취향교라는 다리로 이어집니다.</p>
+      </div>
+
+      <!-- 관람 예절 -->
+      <div data-role="collapsible">
+        <h3>관람 예절</h3>
+        <ul>
+          <li>건물 기둥·벽·단청 등 문화유산을 만지거나 기대지 않습니다.</li>
+          <li>출입이 통제된 전각 내부나 잔디밭에는 들어가지 않습니다.</li>
+          <li>궁궐 안에서는 흡연하지 않고, 음식물 섭취는 지정된 장소에서만 합니다.</li>
+          <li>쓰레기는 되가져가고, 큰 소리를 내지 않아 다른 관람객을 배려합니다.</li>
+          <li>드론 촬영 등은 허가 없이 하지 않으며, 플래시 사용은 안내에 따릅니다.</li>
+          <li>관람 시간과 휴궁일은 방문 전 공식 누리집에서 확인합니다.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div data-role="footer" class="app-footer">
+    <h4>경복궁 문화유산 탐방 · jQuery Mobile 3단계 실습</h4>
+  </div>
+</div>
+
+<!-- ================= 페이지 3 : 영상 (다이얼로그로 열림) ================= -->
+<div data-role="page" id="movie" data-close-btn="right">
+  <div data-role="header">
+    <h1>경복궁 영상</h1>
+  </div>
+
+  <div role="main" class="ui-content">
+    <p class="label">① 유튜브 영상</p>
+    <div class="video-box">
+      <!-- src는 아래 스크립트의 YOUTUBE_ID로 채워집니다. enablejsapi=1 → pauseVideo 명령 수신 가능 -->
+      <iframe id="ytPlayer" title="경복궁 유튜브 영상"
+              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen></iframe>
+    </div>
+
+    <p class="label">② 로컬 MP4 영상</p>
+    <video class="local-video" controls preload="metadata" playsinline poster="assets/scene-04.jpg">
+      <source src="assets/palace-tour.mp4" type="video/mp4">
+      이 브라우저는 video 태그를 지원하지 않습니다.
+    </video>
+    <p class="media-note">로컬 영상은 실습용 예시 파일(assets/palace-tour.mp4, 이미지 슬라이드 데모)을 재생합니다.</p>
+
+    <a href="#home" data-rel="back" class="ui-btn ui-corner-all ui-icon-home ui-btn-icon-left">홈으로 돌아가기</a>
+  </div>
+</div>
+
+<!-- ================= 페이지 4 : 음악 1 ================= -->
+<div data-role="page" id="music1">
+  <div data-role="header" class="app-header">
+    <h1>경복궁 음악 1</h1>
+  </div>
+
+  <div role="main" class="ui-content">
+    <h2 class="media-title">궁궐 테마 음악 ①</h2>
+    <div class="media-sub">첫 번째 교육용 연주곡</div>
+
+    <audio controls preload="metadata">
+      <source src="assets/palace-melody-1.mp3" type="audio/mpeg">
+      이 브라우저는 audio 태그를 지원하지 않습니다.
+    </audio>
+
+    <div class="art">
+      <img src="assets/scene-03.jpg" alt="연못 위에 세운 경회루를 표현한 예시 이미지">
+    </div>
+    <p class="media-note">실습을 위해 생성한 짧은 창작 연주곡입니다. 전통 음악 원곡을 사용하지 않았습니다.</p>
+
+    <div class="ui-grid-a nav-btns">
+      <div class="ui-block-a">
+        <a href="#home" data-transition="slide" data-direction="reverse" class="ui-btn">이전 · 홈</a>
+      </div>
+      <div class="ui-block-b">
+        <a href="#music2" data-transition="slide" class="ui-btn">다음 음악</a>
+      </div>
+    </div>
+  </div>
+
+  <div data-role="footer" class="app-footer">
+    <h4>경복궁 문화유산 탐방 · jQuery Mobile 3단계 실습</h4>
+  </div>
+</div>
+
+<!-- ================= 페이지 5 : 음악 2 ================= -->
+<div data-role="page" id="music2">
+  <div data-role="header" class="app-header">
+    <h1>경복궁 음악 2</h1>
+  </div>
+
+  <div role="main" class="ui-content">
+    <h2 class="media-title">궁궐 테마 음악 ②</h2>
+    <div class="media-sub">두 번째 교육용 연주곡</div>
+
+    <audio controls preload="metadata">
+      <source src="assets/palace-melody-2.mp3" type="audio/mpeg">
+      이 브라우저는 audio 태그를 지원하지 않습니다.
+    </audio>
+
+    <div class="art">
+      <img src="assets/scene-02.jpg" alt="근정전 전경을 표현한 예시 이미지">
+    </div>
+    <p class="media-note">실습을 위해 생성한 짧은 창작 연주곡입니다. 전통 음악 원곡을 사용하지 않았습니다.</p>
+
+    <div class="ui-grid-a nav-btns">
+      <div class="ui-block-a">
+        <a href="#music1" data-transition="slide" data-direction="reverse" class="ui-btn">이전 음악</a>
+      </div>
+      <div class="ui-block-b">
+        <a href="#home" data-transition="slide" data-direction="reverse" class="ui-btn">홈</a>
+      </div>
+    </div>
+  </div>
+
+  <div data-role="footer" class="app-footer">
+    <h4>경복궁 문화유산 탐방 · jQuery Mobile 3단계 실습</h4>
+  </div>
+</div>
+
+<!-- ================= 페이지 6 : 사진 갤러리 ================= -->
+<div data-role="page" id="gallery">
+  <div data-role="header" class="app-header">
+    <a href="#home" data-transition="slide" data-direction="reverse"
+       class="ui-btn ui-btn-left ui-corner-all">홈</a>
+    <h1>경복궁 갤러리</h1>
+  </div>
+
+  <div role="main" class="ui-content">
+    <p class="guide" style="margin-top:6px">이미지 12개를 2열로 배치합니다. 사진을 선택하면 팝업에서 큰 이미지로 확인할 수 있습니다.</p>
+
+    <!-- 링크 href = 원본 이미지 (JS가 꺼져 있어도 원본을 열 수 있음) -->
+    <div class="gallery-grid" id="galleryGrid">
+      <a href="assets/scene-01.jpg" class="gallery-item" data-ajax="false" data-name="광화문">
+        <span class="gallery-thumb"><img src="assets/scene-01.jpg" alt="광화문 전경을 표현한 예시 이미지" loading="lazy"></span>
+        <span class="gallery-caption">01 · 광화문</span>
+      </a>
+      <a href="assets/scene-02.jpg" class="gallery-item" data-ajax="false" data-name="근정전">
+        <span class="gallery-thumb"><img src="assets/scene-02.jpg" alt="근정전 전경을 표현한 예시 이미지" loading="lazy"></span>
+        <span class="gallery-caption">02 · 근정전</span>
+      </a>
+      <a href="assets/scene-03.jpg" class="gallery-item" data-ajax="false" data-name="경회루">
+        <span class="gallery-thumb"><img src="assets/scene-03.jpg" alt="연못 위에 세운 경회루를 표현한 예시 이미지" loading="lazy"></span>
+        <span class="gallery-caption">03 · 경회루</span>
+      </a>
+      <a href="assets/scene-04.jpg" class="gallery-item" data-ajax="false" data-name="향원정">
+        <span class="gallery-thumb"><img src="assets/scene-04.jpg" alt="향원정과 연못을 표현한 예시 이미지" loading="lazy"></span>
+        <span class="gallery-caption">04 · 향원정</span>
+      </a>
+      <a href="assets/scene-05.jpg" class="gallery-item" data-ajax="false" data-name="흥례문">
+        <span class="gallery-thumb"><img src="assets/scene-05.jpg" alt="흥례문을 표현한 예시 이미지" loading="lazy"></span>
+        <span class="gallery-caption">05 · 흥례문</span>
+      </a>
+      <a href="assets/scene-06.jpg" class="gallery-item" data-ajax="false" data-name="궁궐 담장">
+        <span class="gallery-thumb"><img src="assets/scene-06.jpg" alt="궁궐 담장과 전각을 표현한 예시 이미지" loading="lazy"></span>
+        <span class="gallery-caption">06 · 궁궐 담장</span>
+      </a>
+      <a href="assets/scene-07.jpg" class="gallery-item" data-ajax="false" data-name="영제교">
+        <span class="gallery-thumb"><img src="assets/scene-07.jpg" alt="영제교 일대를 표현한 예시 이미지" loading="lazy"></span>
+        <span class="gallery-caption">07 · 영제교</span>
+      </a>
+      <a href="assets/scene-08.jpg" class="gallery-item" data-ajax="false" data-name="자경전">
+        <span class="gallery-thumb"><img src="assets/scene-08.jpg" alt="자경전을 표현한 예시 이미지" loading="lazy"></span>
+        <span class="gallery-caption">08 · 자경전</span>
+      </a>
+      <a href="assets/scene-09.jpg" class="gallery-item" data-ajax="false" data-name="교태전">
+        <span class="gallery-thumb"><img src="assets/scene-09.jpg" alt="교태전을 표현한 예시 이미지" loading="lazy"></span>
+        <span class="gallery-caption">09 · 교태전</span>
+      </a>
+      <a href="assets/scene-10.jpg" class="gallery-item" data-ajax="false" data-name="수정전">
+        <span class="gallery-thumb"><img src="assets/scene-10.jpg" alt="수정전을 표현한 예시 이미지" loading="lazy"></span>
+        <span class="gallery-caption">10 · 수정전</span>
+      </a>
+      <a href="assets/scene-11.jpg" class="gallery-item" data-ajax="false" data-name="건청궁">
+        <span class="gallery-thumb"><img src="assets/scene-11.jpg" alt="건청궁을 표현한 예시 이미지" loading="lazy"></span>
+        <span class="gallery-caption">11 · 건청궁</span>
+      </a>
+      <a href="assets/scene-12.jpg" class="gallery-item" data-ajax="false" data-name="집옥재">
+        <span class="gallery-thumb"><img src="assets/scene-12.jpg" alt="집옥재를 표현한 예시 이미지" loading="lazy"></span>
+        <span class="gallery-caption">12 · 집옥재</span>
+      </a>
+    </div>
+
+    <!-- 확대 팝업 : 페이지 안에 두어야 jQuery Mobile 1.4에서 동작 -->
+    <div data-role="popup" id="photoPopup" class="photo-popup"
+         data-overlay-theme="b" data-corners="false" data-tolerance="15,15" data-dismissible="true">
+      <a href="#" data-rel="back" class="ui-btn ui-corner-all ui-shadow ui-btn-b ui-icon-delete ui-btn-icon-notext ui-btn-right" title="닫기">닫기</a>
+      <img id="popupImg" alt="">
+      <p class="popup-name" id="popupName"></p>
+    </div>
+  </div>
+
+  <div data-role="footer" class="app-footer">
+    <h4>경복궁 문화유산 탐방 · jQuery Mobile 3단계 실습</h4>
+  </div>
+</div>
+
+<script>
+  /* ▼ 사용할 경복궁 유튜브 영상 ID로 바꾸세요 (예: youtube.com/watch?v=XXXXXXXXXXX 의 XXXXXXXXXXX) */
+  var YOUTUBE_ID = "ItHgCMU200o"; // 국가유산청 온라인 궁궐 탐방 (README 출처)
+
+  $(function () {
+    $("#ytPlayer").attr("src",
+      "https://www.youtube.com/embed/" + YOUTUBE_ID + "?enablejsapi=1&rel=0&playsinline=1");
+  });
+
+  /* 페이지(또는 다이얼로그)를 떠날 때 그 안의 미디어를 모두 일시정지 */
+  function pauseMediaIn($page) {
+    // HTML5 audio / video
+    $page.find("audio, video").each(function () {
+      if (!this.paused) { this.pause(); }
+    });
+    // YouTube iframe (enablejsapi=1 필요)
+    $page.find("iframe[src*='youtube.com/embed']").each(function () {
+      if (this.contentWindow) {
+        this.contentWindow.postMessage(
+          JSON.stringify({ event: "command", func: "pauseVideo", args: [] }), "*");
+      }
+    });
+  }
+
+  $(document).on("pagecontainerbeforehide", function (e, ui) {
+    var $next = $(ui.toPage || ui.nextPage);
+    // 다음에 보일 페이지를 제외한 모든 페이지의 미디어 정지
+    pauseMediaIn($(".ui-page").not($next));
+  });
+
+  /* ---------- 갤러리 : 이벤트 위임 + 팝업 ---------- */
+  $(function () {
+    var $popup = $("#photoPopup"),
+        $img   = $("#popupImg"),
+        $name  = $("#popupName");
+
+    // 12개 링크마다 따로 바인딩하지 않고, 부모 #galleryGrid 한 곳에 위임
+    $("#galleryGrid").on("click", ".gallery-item", function (e) {
+      e.preventDefault();
+      e.stopPropagation();               // jQuery Mobile의 링크 이동 처리로 넘기지 않음
+
+      var $link = $(this),
+          src   = $link.attr("href"),
+          name  = $link.data("name"),
+          alt   = $link.find("img").attr("alt");
+
+      $name.text(name);
+      // 이미지가 로드된 뒤 열어야 팝업 위치·크기가 정확함
+      $img.off("load.popup").one("load.popup", function () {
+        $popup.popup("open", { positionTo: "window", transition: "pop" });
+      }).attr({ src: src, alt: alt });
+
+      if ($img[0].complete && $img[0].naturalWidth) { $img.trigger("load.popup"); }
+    });
+
+    // 큰 이미지를 눌러도 닫기
+    $img.on("click", function () { $popup.popup("close"); });
+
+    // ESC 키로 닫기
+    $(document).on("keyup", function (e) {
+      if (e.which === 27 && $popup.parent().hasClass("ui-popup-active")) { $popup.popup("close"); }
+    });
+
+    // 닫힌 뒤 이미지 비우기 (다음 사진을 열 때 이전 사진이 잠깐 보이지 않도록)
+    $popup.on("popupafterclose", function () { $img.removeAttr("src").attr("alt", ""); $name.text(""); });
+  });
+
+  /* 다른 앱/탭으로 전환될 때도 정지 */
+  $(document).on("visibilitychange", function () {
+    if (document.hidden) { pauseMediaIn($(".ui-page")); }
+  });
+</script>
+
+</body>
+</html>
